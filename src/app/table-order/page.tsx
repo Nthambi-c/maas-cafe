@@ -81,10 +81,7 @@ async function handleReservation(event: React.FormEvent<HTMLFormElement>) {
           </p>
 
           <form
-  onSubmit={(event) => {
-    event.preventDefault();
-    alert("FORM SUBMISSION DETECTED");
-  }}
+  onSubmit={handleReservation}
   className="mt-8 space-y-5"
 >
   <div>
