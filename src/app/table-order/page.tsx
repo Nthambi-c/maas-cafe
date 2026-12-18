@@ -27,9 +27,28 @@ async function handleReservation(event: React.FormEvent<HTMLFormElement>) {
     special_requests: formData.get("special_requests") as string,
   };
 
+  try {
   const { error } = await supabase
     .from("reservations")
     .insert(reservation);
+
+  if (error) {
+    alert("Supabase error: " + error.message);
+    setError(error.message);
+    setLoading(false);
+    return;
+  }
+
+  alert("Reservation saved successfully!");
+  setSuccess("Your reservation request has been received!");
+  form.reset();
+
+} catch (err) {
+  alert("Request failed: " + String(err));
+  setError(String(err));
+} finally {
+  setLoading(false);
+}
 
   setLoading(false);
 
