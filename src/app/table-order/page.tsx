@@ -6,9 +6,9 @@ export default function TableOrderPage() {
     const [loading, setLoading] = useState(false);
 const [success, setSuccess] = useState("");
 const [error, setError] = useState("");
+
 async function handleReservation(event: React.FormEvent<HTMLFormElement>) {
   event.preventDefault();
-  alert("Reservation form handler is running!");
 
   const form = event.currentTarget;
   const formData = new FormData(form);
@@ -16,7 +16,6 @@ async function handleReservation(event: React.FormEvent<HTMLFormElement>) {
   setLoading(true);
   setSuccess("");
   setError("");
-
 
   const reservation = {
     customer_name: formData.get("customer_name") as string,
@@ -28,40 +27,28 @@ async function handleReservation(event: React.FormEvent<HTMLFormElement>) {
   };
 
   try {
-  const { error } = await supabase
-    .from("reservations")
-    .insert(reservation);
+    const { error: supabaseError } = await supabase
+      .from("reservations")
+      .insert(reservation);
 
-  if (error) {
-    alert("Supabase error: " + error.message);
-    setError(error.message);
+    if (supabaseError) {
+      console.error("Supabase error:", supabaseError);
+      setError(supabaseError.message);
+      return;
+    }
+
+    setSuccess("Your reservation request has been received! We'll be in touch.");
+    form.reset();
+
+  } catch (err) {
+    console.error("Reservation request failed:", err);
+    setError("Network error. Please try again.");
+
+  } finally {
     setLoading(false);
-    return;
   }
-
-  alert("Reservation saved successfully!");
-  setSuccess("Your reservation request has been received!");
-  form.reset();
-
-} catch (err) {
-  alert("Request failed: " + String(err));
-  setError(String(err));
-} finally {
-  setLoading(false);
 }
 
-  setLoading(false);
-
-  if (error) {
-    console.error("Reservation error:", error.message);
-    setError("We couldn't submit your reservation. Please try again.");
-    return;
-  }
-
-  setSuccess("Your reservation request has been received! We'll be in touch.");
-
-  form.reset();
-}
   return (
     <main className="min-h-screen bg-[#F5EFE5] px-6 py-24 text-[#38251E]">
 
@@ -137,6 +124,7 @@ async function handleReservation(event: React.FormEvent<HTMLFormElement>) {
       type="date"
       name="reservation_date"
       required
+      min={new Date().toLocaleDateString("en-CA")}
       className="w-full rounded-xl border border-[#38251E]/20 bg-[#F5EFE5] px-4 py-3 outline-none focus:border-[#B96E50]"
     />
   </div>
